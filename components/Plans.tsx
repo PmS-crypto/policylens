@@ -2,6 +2,7 @@
 
 import { headlineScenario, simulate } from "@/lib/simulate";
 import type { Match, Profile } from "@/lib/types";
+import Tweaks from "./Tweaks";
 import { Aura, Icon, Money, PLAN_AURAS, ReasonRow, Seal, inrShort } from "./ui";
 
 export interface PlanGroup {
@@ -15,12 +16,16 @@ export interface PlanGroup {
 export default function Plans({
   groups,
   notes,
+  profile,
+  onChange,
   onBill,
   onPick,
   onRestart,
 }: {
   groups: PlanGroup[];
   notes: Record<string, string>;
+  profile: Profile;
+  onChange: (p: Profile) => void;
   onBill: (group: number, policyId: string) => void;
   onPick: (group: number, policyId: string) => void;
   onRestart: () => void;
@@ -35,6 +40,7 @@ export default function Plans({
             ? `No single plan takes everyone together. Two plans work better anyway: ${groups.map((g) => g.title?.replace(/^For /, "")).join(" and ")} each get their own cover.`
             : "Each one shows what it would really pay if someone goes to hospital."}
         </p>
+        <Tweaks profile={profile} onChange={onChange} />
       </header>
 
       {groups.map((g, gi) => (

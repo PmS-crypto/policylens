@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import PlanBill from "@/components/PlanBill";
 import Picked from "@/components/Picked";
 import Plans, { shortlist, type PlanGroup } from "@/components/Plans";
-import Questions, { QUESTION_COUNT } from "@/components/Questions";
+import Questions from "@/components/Questions";
 import { Icon, Logo, SlicedOrb, ThemeToggle } from "@/components/ui";
 import { matchPolicies } from "@/lib/match";
 import { conditionHolder } from "@/lib/profile";
@@ -13,7 +13,7 @@ import type { Profile } from "@/lib/types";
 type Screen = "home" | "ask" | "plans" | "picked";
 type Pick = { group: number; policyId: string };
 
-const SAVE_KEY = "pl-v2";
+const SAVE_KEY = "pl-v3";
 
 /**
  * Plans for this family. If no single plan takes everyone (usually because parents are much older),
@@ -35,14 +35,13 @@ function planGroups(p: Profile): PlanGroup[] {
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
-  const [step, setStep] = useState(0);
   const [profile, setProfile] = useState<Profile>({});
   const [bill, setBill] = useState<Pick | null>(null);
   const [picked, setPicked] = useState<Pick | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
 
-  const done = profile.budget !== undefined && !!profile.city;
+  const done = !!profile.city;
   const groups = useMemo(() => (done ? planGroups(profile) : []), [profile, done]);
 
   // Answers are saved on this phone, so going home or closing the app never loses them.
@@ -51,7 +50,6 @@ export default function Home() {
       const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null");
       if (s?.profile?.cover) {
         setProfile(s.profile);
-        setStep(s.step ?? 0);
         setPicked(s.picked ?? null);
         setSaved(true);
       }
@@ -62,9 +60,9 @@ export default function Home() {
   useEffect(() => {
     if (!profile.cover) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ profile, step, picked }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ profile, picked }));
     } catch {}
-  }, [profile, step, picked]);
+  }, [profile, picked]);
 
   // The AI's short "why it fits you" note for each plan shown. Every number in it is checked on the server.
   useEffect(() => {
@@ -82,7 +80,6 @@ export default function Home() {
 
   function restart() {
     setProfile({});
-    setStep(0);
     setPicked(null);
     setBill(null);
     setSaved(false);
@@ -129,17 +126,19 @@ export default function Home() {
             <main className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
               {screen === "ask" && (
                 <Questions
-                  step={step}
                   profile={profile}
                   onChange={setProfile}
-                  onBack={() => (step === 0 ? goHome() : setStep(step - 1))}
-                  onNext={() => (step < QUESTION_COUNT - 1 ? setStep(step + 1) : setScreen("plans"))}
+                  onBack={goHome}
+                  // City, budget and planned care get defaults here; they can be changed on the plans page.
+                  onDone={() => (setProfile({ ...profile, city: profile.city ?? "metro", budget: profile.budget ?? null, upcoming: profile.upcoming ?? [], planningBaby: profile.planningBaby ?? false, priorities: [] }), setScreen("plans"))}
                 />
               )}
               {screen === "plans" && (
                 <Plans
                   groups={groups}
                   notes={notes}
+                  profile={profile}
+                  onChange={setProfile}
                   onBill={(group, policyId) => setBill({ group, policyId })}
                   onPick={(group, policyId) => (setBill(null), setPicked({ group, policyId }), setScreen("picked"))}
                   onRestart={restart}
@@ -176,7 +175,7 @@ function Landing({ saved, onStart, onResume, onRestart }: { saved: boolean; onSt
         <SlicedOrb size={150} />
       </div>
       <h1 className="display relative mt-6 text-[clamp(32px,10.4vw,40px)]">Insurance that pays the hospital bill.</h1>
-      <p className="relative mt-3 max-w-[30ch] text-[17px] leading-relaxed text-ink-soft">Answer 5 quick questions. See which plans pay the most if someone gets sick.</p>
+      <p className="relative mt-3 max-w-[30ch] text-[17px] leading-relaxed text-ink-soft">Tell us who to cover. See which plans pay the most if someone gets sick.</p>
 
       <div className="relative mt-auto pt-10">
         {saved ? (
