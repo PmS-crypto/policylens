@@ -24,8 +24,7 @@ export function premiumFor(policy: Policy, p: Profile, si: number): number {
   const { adults, kids } = memberCounts(p);
   const ageFactor = Math.max(0.8, policy.ageSlope ** (age - 30));
   const memberFactor = 1 + 0.6 * (adults - 1) + 0.25 * kids;
-  const tobacco = p.tobacco ? 1.15 : 1; // illustrative loading; insurers typically charge tobacco users more
-  const raw = policy.basePremium * ageFactor * memberFactor * (SI_FACTOR[si] ?? 1) * CITY_PREMIUM[p.city ?? "tier2"] * tobacco;
+  const raw = policy.basePremium * ageFactor * memberFactor * (SI_FACTOR[si] ?? 1) * CITY_PREMIUM[p.city ?? "tier2"];
   return Math.round(raw / 100) * 100;
 }
 
@@ -250,15 +249,3 @@ export const FACTOR_LABEL: Record<string, string> = {
 };
 
 const order = (r: Reason) => (r.kind === "good" ? 0 : r.kind === "caveat" ? 1 : 2);
-
-/** Plain-language fine-print traps for a policy, independent of the user. */
-export function redFlags(policy: Policy): string[] {
-  const f: string[] = [];
-  if (policy.roomRent.kind === "percent") f.push(`Room limit: ${policy.roomRent.percent}% of your cover a day. A bigger room cuts the whole bill`);
-  if (policy.copay.percent) f.push(`You pay ${policy.copay.percent}% of every bill${policy.copay.fromAge ? ` from age ${policy.copay.fromAge}` : ""}`);
-  if (policy.pedWaitYears >= 3) f.push(`You wait ${policy.pedWaitYears} years for illnesses you already have`);
-  if (Object.keys(policy.sublimits).length) f.push("Limits on common surgeries");
-  if (!policy.consumablesCovered) f.push("Doesn't pay for gloves, masks and needles (5–10% of most bills)");
-  if (policy.restoration === "none") f.push("Cover never refills");
-  return f;
-}

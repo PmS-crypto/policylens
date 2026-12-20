@@ -18,7 +18,6 @@ export interface Cover {
 }
 
 export interface Profile {
-  name?: string;
   cover?: Cover;
   selfAge?: number;
   parentAge?: number;
@@ -30,20 +29,10 @@ export interface Profile {
   conditionWho?: "self" | "partner" | "parent";
   /** Treatment expected in the next 2 years ([] = none). */
   upcoming?: PlannedCare[];
-  /** A personal (non-employer) policy already held, in lakh (0 = none). */
-  existingCover?: number;
-  /** Could savings absorb a ₹5L bill tomorrow? */
-  savings?: "covered" | "partly" | "no";
-  /** Household income per year in ₹ (null = prefer not to say). Used only to keep premiums sustainable. */
-  income?: number | null;
-  /** Anyone covered smokes or uses tobacco. */
-  tobacco?: boolean;
   kidsCount?: number;
   planningBaby?: boolean;
   conditions?: Condition[];
   city?: CityTier;
-  cityName?: string;
-  employerCover?: number; // lakh, 0 = none
   priorities?: Priority[];
   budget?: number | null; // max annual premium in ₹, null = "not sure"
 }

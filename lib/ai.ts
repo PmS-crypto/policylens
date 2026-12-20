@@ -77,22 +77,6 @@ export async function llm(system: string, user: string, maxTokens = 700): Promis
   return null;
 }
 
-export function parseJson<T>(raw: string | null): T | null {
-  if (!raw) return null;
-  const m = raw.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try {
-    return JSON.parse(m[0]) as T;
-  } catch {
-    return null;
-  }
-}
-
-export type Lang = "en" | "hi"; // "hi" = Hinglish (Roman script)
-
-/** Voice + language instructions appended to every system prompt. */
-export const langNote = (lang?: Lang) =>
-  "\n\nVoice: a warm friend who knows insurance well. Use words so simple a 5-year-old could follow. Short sentences, one idea each. No jargon: say \"cover\" not \"sum insured\", \"yearly cost\" not \"premium\", \"you pay a share of every bill\" not \"co-pay\", \"you wait before it pays\" not \"waiting period\", \"an illness you already have\" not \"pre-existing disease\", \"pays only up to ₹X for this\" not \"sub-limit\", \"gloves, masks and needles\" not \"consumables\". If the user asks what a jargon word means, name it once, then explain it simply. No emojis, never flippant about health or money." +
-  (lang === "hi"
-    ? "\nLanguage: Hinglish, the way young urban Indians text. Hindi written in Roman (Latin) script, naturally mixed with English words (policy, cover, claim, premium, hospital stay in English). NEVER use Devanagari script. Example tone: \"Seedhi baat: yeh plan 1 saal baad hi diabetes cover karega.\" Keep policy names, ₹ amounts, § numbers and JSON keys unchanged."
-    : "\nLanguage: English.");
+/** Voice instructions appended to every system prompt. */
+export const langNote = () =>
+  "\n\nVoice: a warm friend who knows insurance well. Use words so simple a 5-year-old could follow. Short sentences, one idea each. No jargon: say \"cover\" not \"sum insured\", \"yearly cost\" not \"premium\", \"you pay a share of every bill\" not \"co-pay\", \"you wait before it pays\" not \"waiting period\", \"an illness you already have\" not \"pre-existing disease\", \"pays only up to ₹X for this\" not \"sub-limit\", \"gloves, masks and needles\" not \"consumables\". If the user asks what a jargon word means, name it once, then explain it simply. No emojis, never flippant about health or money.\nLanguage: English.";

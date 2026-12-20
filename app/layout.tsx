@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Devanagari, Archivo, Geist_Mono } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 // Archivo's width axis gives two voices from one family: expanded headlines, condensed money.
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-// Devanagari glyphs for Hindi answers.
-const anek = Anek_Devanagari({ variable: "--font-anek", subsets: ["devanagari"], weight: ["400", "600", "700"] });
 
 export const metadata: Metadata = {
   title: "PolicyLens",
@@ -30,7 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${archivo.variable} ${geistMono.variable} ${anek.variable} antialiased`}>{children}</body>
+      <body className={`${archivo.variable} ${geistMono.variable} antialiased`}>{children}</body>
     </html>
   );
 }

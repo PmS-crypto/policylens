@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { Lang } from "@/lib/ai";
 import type { Reason } from "@/lib/types";
 
 export const inrShort = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -318,17 +317,5 @@ export function ThemeToggle() {
     <button onClick={flip} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} className="grid h-9 w-9 place-items-center rounded-full bg-surface text-ink shadow-e1 ring-1 ring-line">
       <Icon name={dark ? "sun" : "moon"} size={16} />
     </button>
-  );
-}
-
-export function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
-  return (
-    <div className="flex rounded-full bg-surface p-0.5 text-[12.5px] shadow-e1 ring-1 ring-line" role="group" aria-label="Answer language">
-      {(["en", "hi"] as Lang[]).map((l) => (
-        <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`rounded-full px-3 py-1.5 transition-all ${lang === l ? "bg-primary font-semibold text-on-primary" : "text-ink-soft"}`}>
-          {l === "en" ? "EN" : "Hinglish"}
-        </button>
-      ))}
-    </div>
   );
 }

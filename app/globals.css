@@ -80,7 +80,7 @@
   --shadow-e2: 0 2px 6px rgb(var(--shadow-color) / 0.06), 0 18px 40px -16px rgb(var(--shadow-color) / 0.28);
   --shadow-e3: 0 30px 80px -24px rgb(var(--shadow-color) / 0.5);
 
-  --font-sans: var(--font-archivo), var(--font-anek);
+  --font-sans: var(--font-archivo);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -92,14 +92,14 @@ body {
 }
 
 body {
-  font-family: var(--font-archivo), var(--font-anek), system-ui, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
   font-variation-settings: "wdth" 100;
   -webkit-tap-highlight-color: transparent;
 }
 
 /* Typography with character */
 .display {
-  font-family: var(--font-archivo), var(--font-anek), sans-serif;
+  font-family: var(--font-archivo), sans-serif;
   font-weight: 800;
   font-variation-settings: "wdth" 125;
   letter-spacing: -0.035em;
@@ -114,7 +114,7 @@ body {
   line-height: 0.9;
 }
 .title {
-  font-family: var(--font-archivo), var(--font-anek), sans-serif;
+  font-family: var(--font-archivo), sans-serif;
   font-weight: 700;
   font-variation-settings: "wdth" 112;
   letter-spacing: -0.02em;
