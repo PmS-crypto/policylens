@@ -1,16 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Check from "@/components/Check";
+import OwnPlan, { type Owned } from "@/components/OwnPlan";
 import PlanBill from "@/components/PlanBill";
 import Picked from "@/components/Picked";
 import Plans, { shortlist, type PlanGroup } from "@/components/Plans";
 import Questions from "@/components/Questions";
 import { Icon, Logo, SlicedOrb, ThemeToggle } from "@/components/ui";
 import { matchPolicies } from "@/lib/match";
+import { ownedPolicy } from "@/lib/policies";
 import { conditionHolder } from "@/lib/profile";
 import type { Profile } from "@/lib/types";
 
-type Screen = "home" | "ask" | "plans" | "picked";
+type Screen = "home" | "own" | "ask" | "plans" | "picked" | "check";
+/** Buy: find a new plan. Check: see what a plan you already have would pay. */
+type Mode = "buy" | "check";
 type Pick = { group: number; policyId: string };
 
 const SAVE_KEY = "pl-v3";
@@ -40,17 +45,23 @@ export default function Home() {
   const [picked, setPicked] = useState<Pick | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
+  const [mode, setMode] = useState<Mode>("buy");
+  const [owned, setOwned] = useState<Owned | null>(null);
+  const [checkBill, setCheckBill] = useState<string | null>(null);
 
   const done = !!profile.city;
-  const groups = useMemo(() => (done ? planGroups(profile) : []), [profile, done]);
+  const groups = useMemo(() => (done && mode === "buy" ? planGroups(profile) : []), [profile, done, mode]);
+  const ownPolicy = owned ? ownedPolicy(owned.policyId) : undefined;
 
   // Answers are saved on this phone, so going home or closing the app never loses them.
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem(SAVE_KEY) ?? "null");
-      if (s?.profile?.cover) {
+      if (s?.profile?.cover || s?.owned) {
         setProfile(s.profile);
         setPicked(s.picked ?? null);
+        setMode(s.mode ?? "buy");
+        setOwned(s.owned ?? null);
         setSaved(true);
       }
     } catch {}
@@ -58,11 +69,11 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!profile.cover) return;
+    if (!profile.cover && !owned) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ profile, picked }));
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ profile, picked, mode, owned }));
     } catch {}
-  }, [profile, picked]);
+  }, [profile, picked, mode, owned]);
 
   // The AI's short "why it fits you" note for each plan shown. Every number in it is checked on the server.
   useEffect(() => {
@@ -82,6 +93,9 @@ export default function Home() {
     setProfile({});
     setPicked(null);
     setBill(null);
+    setCheckBill(null);
+    setOwned(null);
+    setMode("buy");
     setSaved(false);
     try {
       localStorage.removeItem(SAVE_KEY);
@@ -90,12 +104,14 @@ export default function Home() {
   }
 
   function resume() {
+    if (mode === "check") return setScreen(!owned ? "own" : done ? "check" : "ask");
     setScreen(picked ? "picked" : done ? "plans" : "ask");
   }
 
   function goHome() {
     setBill(null);
-    setSaved(!!profile.cover);
+    setCheckBill(null);
+    setSaved(!!profile.cover || !!owned);
     setScreen("home");
   }
 
@@ -119,7 +135,7 @@ export default function Home() {
         <StatusBar />
         <div aria-hidden className="pointer-events-none absolute bottom-2 left-1/2 z-50 hidden h-[5px] w-[134px] -translate-x-1/2 rounded-full bg-ink/85 lg:block" />
         {screen === "home" ? (
-          <Landing saved={saved} onStart={() => (restart(), setScreen("ask"))} onResume={resume} onRestart={restart} />
+          <Landing saved={saved} onStart={() => (restart(), setScreen("ask"))} onCheck={() => (restart(), setMode("check"), setScreen("own"))} onResume={resume} onRestart={restart} />
         ) : (
           <>
             <header className="flex shrink-0 items-center justify-between px-5 pb-3 pt-[max(env(safe-area-inset-top),var(--ft,14px))]">
@@ -129,13 +145,16 @@ export default function Home() {
               <ThemeToggle />
             </header>
             <main className="relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+              {screen === "own" && <OwnPlan owned={owned} onChange={setOwned} onBack={goHome} onNext={() => setScreen("ask")} />}
               {screen === "ask" && (
                 <Questions
                   profile={profile}
                   onChange={setProfile}
-                  onBack={goHome}
+                  onBack={mode === "check" ? () => setScreen("own") : goHome}
+                  title={mode === "check" ? "Who does your plan cover?" : undefined}
+                  cta={mode === "check" ? "Check my plan" : undefined}
                   // City, budget and planned care get defaults here; they can be changed on the plans page.
-                  onDone={() => (setProfile({ ...profile, city: profile.city ?? "metro", budget: profile.budget ?? null, upcoming: profile.upcoming ?? [], planningBaby: profile.planningBaby ?? false, priorities: [] }), setScreen("plans"))}
+                  onDone={() => (setProfile({ ...profile, city: profile.city ?? "metro", budget: profile.budget ?? null, upcoming: profile.upcoming ?? [], planningBaby: profile.planningBaby ?? false, priorities: [] }), setScreen(mode === "check" ? "check" : "plans"))}
                 />
               )}
               {screen === "plans" && (
@@ -149,10 +168,24 @@ export default function Home() {
                   onRestart={restart}
                 />
               )}
+              {screen === "check" && ownPolicy && owned && (
+                <Check
+                  policy={ownPolicy}
+                  owned={owned}
+                  profile={profile}
+                  onChange={setProfile}
+                  onBill={setCheckBill}
+                  onEdit={() => setScreen("own")}
+                  onSeePlans={() => (setMode("buy"), setScreen("plans"))}
+                />
+              )}
               {screen === "picked" && pickedMatch && picked && (
                 <Picked m={pickedMatch} profile={groups[picked.group].profile} onBack={() => (setPicked(null), setScreen("plans"))} onRestart={restart} />
               )}
             </main>
+            {screen === "check" && checkBill && ownPolicy && owned && (
+              <PlanBill m={{ policy: ownPolicy, sumInsured: owned.si }} profile={profile} onClose={() => setCheckBill(null)} check={{ year: owned.held + 1, startId: checkBill }} />
+            )}
             {billMatch && bill && (
               <PlanBill
                 m={billMatch}
@@ -197,7 +230,7 @@ function PhoneButtons() {
   );
 }
 
-function Landing({ saved, onStart, onResume, onRestart }: { saved: boolean; onStart: () => void; onResume: () => void; onRestart: () => void }) {
+function Landing({ saved, onStart, onCheck, onResume, onRestart }: { saved: boolean; onStart: () => void; onCheck: () => void; onResume: () => void; onRestart: () => void }) {
   return (
     <div className="no-scrollbar relative flex h-full flex-col overflow-y-auto overflow-x-hidden px-6 pb-[max(env(safe-area-inset-bottom),28px)] pt-[max(env(safe-area-inset-top),var(--ft,18px))]">
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-20 h-96 w-96 rounded-full opacity-50 blur-3xl breathe" style={{ background: "radial-gradient(circle, #f49ac1, #ffc6a8 45%, transparent 70%)" }} />
@@ -209,7 +242,7 @@ function Landing({ saved, onStart, onResume, onRestart }: { saved: boolean; onSt
         <SlicedOrb size={150} />
       </div>
       <h1 className="display relative mt-6 text-[clamp(32px,10.4vw,40px)]">Insurance that pays the hospital bill.</h1>
-      <p className="relative mt-3 max-w-[30ch] text-[17px] leading-relaxed text-ink-soft">Tell us who to cover. See which plans pay the most if someone gets sick.</p>
+      <p className="relative mt-3 max-w-[30ch] text-[17px] leading-relaxed text-ink-soft">See what a plan would really pay if someone in your family goes to hospital.</p>
 
       <div className="relative mt-auto pt-10">
         {saved ? (
@@ -228,10 +261,13 @@ function Landing({ saved, onStart, onResume, onRestart }: { saved: boolean; onSt
           </div>
         ) : (
           <button onClick={onStart} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-[18px] text-[16px] font-semibold text-on-primary shadow-e2">
-            Get started
+            Find a plan
             <Icon name="arrow" size={18} />
           </button>
         )}
+        <button onClick={onCheck} className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-surface py-[16px] text-[15.5px] font-semibold shadow-e1 ring-1 ring-line">
+          I have a plan. Check what it pays
+        </button>
         <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[12.5px] text-ink-soft">
           <li className="flex items-center gap-1.5">
             <Icon name="clock" size={14} className="text-accent" />

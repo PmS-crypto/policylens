@@ -23,11 +23,12 @@ OPENAI_API_KEY=...         # OpenAI
 
 | Screen | What happens | Where |
 |---|---|---|
-| Home | One line on what it does, and Get started. Saved answers show a Continue card. | `app/page.tsx` |
+| Home | One line on what it does. Find a plan, or check a plan you already have. Saved answers show a Continue card. | `app/page.tsx` |
 | One question screen | Who's covered and their ages, and whether anyone has an illness. That's all the answer really depends on. | `components/Questions.tsx` |
 | Your 3 plans | City, budget and any planned surgery or baby start as defaults (big city, any budget, nothing planned) and sit as chips at the top; change one and the plans update at once (`components/Tweaks.tsx`). Each plan leads with what it pays on your family's likeliest hospital bill, then its yearly cost, an AI note, and its two best points and the main thing to watch. If no plan takes everyone, parents get their own plan. | `components/Plans.tsx` |
 | The bill | One plan's bill line by line: what the plan won't pay and why, and what's left for you. Change the hospital visit and the year. | `components/PlanBill.tsx` |
 | Picked | Four things to do before you pay. | `components/Picked.tsx` |
+| Check my plan | For people who already have cover. Pick your plan (or cover from your job), its cover amount and how long you've had it, then who it covers. See what it pays on each likely hospital bill, where it falls short, and whether a new plan would pay more once both plans' waiting times are over. | `components/OwnPlan.tsx`, `components/Check.tsx` |
 
 ## How it works
 

@@ -7,11 +7,24 @@ import type { Match, Profile } from "@/lib/types";
 import { Icon, Money, Segmented, Sheet, inrShort } from "./ui";
 
 /** One plan's bill, line by line: what the hospital charges, what the plan won't pay and why, and what's left for you. */
-export default function PlanBill({ m, profile, onPick, onClose }: { m: Match; profile: Profile; onPick: () => void; onClose: () => void }) {
+export default function PlanBill({
+  m,
+  profile,
+  onPick,
+  onClose,
+  check,
+}: {
+  m: Pick<Match, "policy" | "sumInsured">;
+  profile: Profile;
+  onPick?: () => void;
+  onClose: () => void;
+  /** Checking a plan you already have: the year is fixed by how long you've had it, and the bill opens on the visit you tapped. */
+  check?: { year: number; startId: string };
+}) {
   const head = headlineScenario(profile);
   const scenarios = [head.scenario, ...SCENARIOS.filter((s) => s.id !== head.scenario.id && s.relevant(profile))];
-  const [sid, setSid] = useState(head.scenario.id);
-  const [year, setYear] = useState(head.year);
+  const [sid, setSid] = useState(check?.startId ?? head.scenario.id);
+  const [year, setYear] = useState(check?.year ?? head.year);
   const s = scenarios.find((x) => x.id === sid) ?? head.scenario;
   const r = simulate(m.policy, m.sumInsured, profile, s, { year, room: "private" });
   const city = profile.city ?? "tier2";
@@ -34,9 +47,11 @@ export default function PlanBill({ m, profile, onPick, onClose }: { m: Match; pr
           </button>
         ))}
       </div>
+      {!check && (
       <div className="mt-3">
         <Segmented label="When" value={year} onChange={setYear} options={[1, 2, 4].map((y) => ({ value: y, label: YEAR_LABEL[y] }))} />
       </div>
+      )}
 
       {/* The receipt */}
       <div key={`${sid}-${year}`} className="print mt-6 drop-shadow-[0_14px_20px_rgba(20,10,40,0.14)]">
@@ -44,7 +59,7 @@ export default function PlanBill({ m, profile, onPick, onClose }: { m: Match; pr
           <div className="text-center">
             <p className="font-sans text-[15px] font-bold">Your likely hospital bill</p>
             <p className="text-[#6b6577]">
-              {CITY_LABEL[city]}, {YEAR_LABEL[year].toLowerCase()}
+              {CITY_LABEL[city]}, {check ? "if it happens this year" : YEAR_LABEL[year].toLowerCase()}
             </p>
             <div className={`stamp stamp-in mx-auto mt-3 w-fit px-3 py-1 font-sans text-[14px] font-extrabold uppercase ${r.blocked ? "text-[#d23a46]" : r.youPay === 0 ? "text-[#11845a]" : "text-[#a8640c]"}`}>
               {r.blocked ? "Too soon" : r.youPay === 0 ? "Paid in full" : `${Math.round((r.insurerPays / r.bill) * 100)}% paid`}
@@ -71,10 +86,12 @@ export default function PlanBill({ m, profile, onPick, onClose }: { m: Match; pr
       </div>
       <p className="mt-4 text-[12.5px] leading-relaxed text-ink-soft">A guess from usual hospital prices and this plan's rules. The insurance company checks the real bill.</p>
 
+      {onPick && (
       <button onClick={onPick} className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-[18px] text-[16px] font-semibold text-on-primary shadow-e2">
         Pick {m.policy.name}
         <Icon name="arrow" size={18} />
       </button>
+      )}
     </Sheet>
   );
 }

@@ -8,7 +8,7 @@ import { Icon, Sheet, type IconName } from "./ui";
 type Open = "city" | "budget" | "care" | null;
 
 /** City, budget and planned care start as sensible defaults. Change any of them here and the plans update at once. */
-export default function Tweaks({ profile, onChange }: { profile: Profile; onChange: (p: Profile) => void }) {
+export default function Tweaks({ profile, onChange, noBudget }: { profile: Profile; onChange: (p: Profile) => void; noBudget?: boolean }) {
   const [open, setOpen] = useState<Open>(null);
   const set = (patch: Partial<Profile>) => onChange({ ...profile, ...patch });
   const city = CITIES.find((c) => c.id === profile.city)?.label ?? "Big city";
@@ -21,7 +21,7 @@ export default function Tweaks({ profile, onChange }: { profile: Profile; onChan
     <>
       <div className="mt-5 flex flex-wrap gap-2">
         <Pill icon="pin" label={city} onClick={() => setOpen("city")} />
-        <Pill icon="wallet" label={budget} onClick={() => setOpen("budget")} />
+        {!noBudget && <Pill icon="wallet" label={budget} onClick={() => setOpen("budget")} />}
         <Pill icon="bed" label={care} on={planned.length > 0} onClick={() => setOpen("care")} />
       </div>
 

@@ -234,3 +234,35 @@ export const POLICIES: Policy[] = [
 
 export const getPolicy = (id: string) => POLICIES.find((p) => p.id === id);
 export const clauseOf = (p: Policy, id?: string) => p.clauses.find((c) => c.id === id);
+
+/**
+ * Typical cover from an employer's group plan: no waiting periods, a modest cover amount, a room limit,
+ * and a share of the bill for older parents. Real group plans vary; this is the common shape.
+ */
+export const EMPLOYER_POLICY: Policy = {
+  id: "employer",
+  name: "Cover from my job",
+  insurer: "Your employer's group plan",
+  tagline: "Typical group health cover",
+  accent: "#64748b",
+  basePremium: 0,
+  ageSlope: 1,
+  siOptions: [3, 5, 10],
+  maxEntryAge: 99,
+  roomRent: { kind: "percent", percent: 1 },
+  copay: { percent: 20, fromAge: 55 },
+  pedWaitYears: 0,
+  specificWaitYears: 0,
+  maternity: { covered: true, waitYears: 0, limit: 50000 },
+  restoration: "none",
+  ncb: "None",
+  network: 6000,
+  sublimits: { cataract: 30000 },
+  consumablesCovered: false,
+  prePostDays: [30, 60],
+  docVersion: "typical group plan",
+  lastVerified: "2026-12-01",
+  clauses: [],
+};
+
+export const ownedPolicy = (id: string) => (id === EMPLOYER_POLICY.id ? EMPLOYER_POLICY : getPolicy(id));

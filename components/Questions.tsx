@@ -36,7 +36,7 @@ export const BUDGETS: { value: number | null; label: string }[] = [
  * The only two things that change the answer a lot: who is covered (ages set price and who a plan takes)
  * and any illness (it sets how long a plan makes you wait). Everything else is a default you can change on the plans page.
  */
-export default function Questions({ profile, onChange, onDone, onBack }: { profile: Profile; onChange: (p: Profile) => void; onDone: () => void; onBack: () => void }) {
+export default function Questions({ profile, onChange, onDone, onBack, title = "Who do you want to cover?", cta = "See my plans" }: { profile: Profile; onChange: (p: Profile) => void; onDone: () => void; onBack: () => void; title?: string; cta?: string }) {
   const cover = profile.cover ?? { self: false, partner: false, kids: false, parents: false };
   const set = (patch: Partial<Profile>) => onChange({ ...profile, ...patch });
   const anyone = cover.self || cover.partner || cover.kids || cover.parents;
@@ -49,7 +49,7 @@ export default function Questions({ profile, onChange, onDone, onBack }: { profi
           <Icon name="arrow" size={16} className="rotate-180" />
         </button>
 
-        <h1 className="display rise mt-6 text-[30px] leading-[1.1]">Who do you want to cover?</h1>
+        <h1 className="display rise mt-6 text-[30px] leading-[1.1]">{title}</h1>
         <div className="rise mt-5 space-y-3 pt-1">
           <Person on={cover.self} label="Me" onToggle={() => set({ cover: { ...cover, self: !cover.self }, selfAge: profile.selfAge ?? 30 })}>
             <Age value={profile.selfAge ?? 30} min={18} max={80} onChange={(v) => set({ selfAge: v })} />
@@ -113,7 +113,7 @@ export default function Questions({ profile, onChange, onDone, onBack }: { profi
           disabled={!ready}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-[18px] text-[16px] font-semibold text-on-primary shadow-e2 transition-opacity disabled:opacity-30"
         >
-          {!anyone ? "Pick who to cover" : profile.conditions === undefined ? "Answer the illness question" : "See my plans"}
+          {!anyone ? "Pick who to cover" : profile.conditions === undefined ? "Answer the illness question" : cta}
           {ready && <Icon name="arrow" size={18} />}
         </button>
       </div>
