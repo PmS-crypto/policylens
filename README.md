@@ -41,6 +41,6 @@ The ranking and the maths are plain code. The AI only explains.
 ## Notes
 
 - Answers are saved in the browser on that phone. Tap PolicyLens at the top to go home.
-- It's a mobile web app: on a phone, use Add to Home Screen. On a laptop it shows inside a phone frame.
+- It's a mobile web app: on a phone, use Add to Home Screen. On a laptop it shows inside an iPhone frame, with a status bar and Dynamic Island.
 - Light by default, with a dark mode toggle.
 - Plans and prices are examples. The insurer's own documents always win.
